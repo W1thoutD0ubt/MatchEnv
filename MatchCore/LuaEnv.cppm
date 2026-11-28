@@ -306,7 +306,7 @@ export void LuaCallOnTeamEliminated(int row)
 export void LuaCallOnTerminate(bool plant_won)
 {
 	auto challenge = PVZ::GetBoard().GetChallenge();
-	challenge.State = ChallengeState::BARLEYMATCH_AFTERMATCH;
+	challenge.State = ChallengeState::MATCHENV_AFTERMATCH;
 	challenge.AttributeCountdown = 1;
 	lua["OnTerminate"](plant_won);
 }

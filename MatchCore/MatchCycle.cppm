@@ -37,7 +37,7 @@ export void MatchStart()
 	}
 
 	challenge.AttributeCountdown = 1;
-	challenge.State = ChallengeState::BARLEYMATCH_PREMATCH;
+	challenge.State = ChallengeState::MATCHENV_PREMATCH;
 
 	LuaCallOnMatchInit();
 }
@@ -72,30 +72,30 @@ void RoundUpdate(PVZ::Board board)
 
 	switch (challenge.State)
 	{
-	case ChallengeState::BARLEYMATCH_IDLE:
+	case ChallengeState::MATCHENV_IDLE:
 		if (isAutoMode)
 			MatchStart();
 		break;
-	case ChallengeState::BARLEYMATCH_PREMATCH:
+	case ChallengeState::MATCHENV_PREMATCH:
 	{
 		LuaCallOnPreMatch();
 		if (challenge.AttributeCountdown > 0)
 		{
 			challenge.AttributeCountdown--;
 			if (challenge.AttributeCountdown == 0)
-				challenge.State = ChallengeState::BARLEYMATCH_INMATCH;
+				challenge.State = ChallengeState::MATCHENV_INMATCH;
 		}
 	}
 		break;
-	case ChallengeState::BARLEYMATCH_INMATCH:
+	case ChallengeState::MATCHENV_INMATCH:
 		UpdateInMatch();
 		break;
-	case ChallengeState::BARLEYMATCH_AFTERMATCH:
+	case ChallengeState::MATCHENV_AFTERMATCH:
 		if (challenge.AttributeCountdown > 0)
 		{
 			challenge.AttributeCountdown--;
 			if (challenge.AttributeCountdown == 0)
-				challenge.State = ChallengeState::BARLEYMATCH_IDLE;
+				challenge.State = ChallengeState::MATCHENV_IDLE;
 		}
 		break;
 	}

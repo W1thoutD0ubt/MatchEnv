@@ -38,7 +38,7 @@ void onChallengeInitLevelAfter(PVZ::Challenge challenge)
 			lawn.SetGridType(3, col, LawnType::Grass);
 		}
 	}
-	challenge.State = ChallengeState::BARLEYMATCH_IDLE;
+	challenge.State = ChallengeState::MATCHENV_IDLE;
 }
 
 bool onBoardKeyDown(PVZ::Board board, KeyCode::KeyCode code)
@@ -47,7 +47,7 @@ bool onBoardKeyDown(PVZ::Board board, KeyCode::KeyCode code)
 	if (code == 'K' && widgetmgr.IsKeyDown[KeyCode::SHIFT].get())
 	{
 		auto challenge = board.GetChallenge();
-		if (challenge.State == ChallengeState::BARLEYMATCH_IDLE)
+		if (challenge.State == ChallengeState::MATCHENV_IDLE)
 			MatchStart();
 	}
 	return true;

@@ -24,11 +24,11 @@ export namespace ChallengeState
 {
 	typedef ChallengeState Type2;
 	/// @brief 无比赛
-	inline constexpr Type2 BARLEYMATCH_IDLE = (Type2)65536;
+	inline constexpr Type2 MATCHENV_IDLE = (Type2)65536;
 	/// @brief 赛前准备阶段
-	inline constexpr Type2 BARLEYMATCH_PREMATCH = (Type2)65537;
+	inline constexpr Type2 MATCHENV_PREMATCH = (Type2)65537;
 	/// @brief 比赛进行中
-	inline constexpr Type2 BARLEYMATCH_INMATCH = (Type2)65538;
+	inline constexpr Type2 MATCHENV_INMATCH = (Type2)65538;
 	/// @brief 赛后阶段
-	inline constexpr Type2 BARLEYMATCH_AFTERMATCH = (Type2)65539;
+	inline constexpr Type2 MATCHENV_AFTERMATCH = (Type2)65539;
 }
