@@ -14,7 +14,7 @@ uint8_t code[] =
 	0xC6, 0x80, 0x8E, 8, 0, 0, 0,
 
 	0x68, 0, 0, 0, 0,
-	0xFF, 0x15, 0xA4, 0x20, 0x65, 0,
+	0xFF, 0x15, 0x50, 0x21, 0x65, 0,
 
 	0x85, 0xC0,
 	0x75, 9,
@@ -24,7 +24,28 @@ uint8_t code[] =
 	0xFF, 0xD0
 };
 
-char dll_pos[] = "../MatchCore.dll";
+std::filesystem::path GetMatchCorePath()
+{
+	std::wstring launcher_path(MAX_PATH, L'\0');
+	for (;;)
+	{
+		const auto capacity = static_cast<DWORD>(launcher_path.size());
+		const DWORD length = ::GetModuleFileNameW(nullptr, launcher_path.data(), capacity);
+		if (length == 0)
+			return {};
+		if (length < capacity)
+		{
+			launcher_path.resize(length);
+			return std::filesystem::path{launcher_path}.parent_path() / L"MatchCore.dll";
+		}
+		launcher_path.resize(launcher_path.size() * 2);
+	}
+}
+
+void ReportDllError(const wchar_t* message, const std::filesystem::path& path)
+{
+	std::fwprintf(stderr, L"%ls: %ls\n", message, path.c_str());
+}
 
 std::wstring Utf8ToWide(const string& value)
 {
@@ -50,6 +71,21 @@ bool DistributeScript(const std::filesystem::path& source_path, const string& ve
 
 int main(int argc, char* argv[])
 {
+	const auto dll_path = GetMatchCorePath();
+	if (dll_path.empty())
+	{
+		std::fprintf(stderr, "Failed to determine the location of AutoTest-Setup.exe.\n");
+		return 1;
+	}
+
+	std::error_code dll_error;
+	if (!std::filesystem::is_regular_file(dll_path, dll_error))
+	{
+		ReportDllError(L"MatchCore.dll is missing or inaccessible", dll_path);
+		return 1;
+	}
+	const auto dll_path_bytes = (dll_path.native().size() + 1) * sizeof(wchar_t);
+
 	std::ifstream config{"file.json"};
 	json j;
 	config >> j;
@@ -70,12 +106,19 @@ int main(int argc, char* argv[])
 		PVZ::InitPVZNoLock(pid);
 		PVZ::Memory::immediateExecute = true;
 
-		*(code + 12) = idx;
-		auto pos = (int*)(code + 14);
-		*pos = PVZ::Memory::AllocMemoryUnsafe();
+		const int dll_path_address = PVZ::Memory::AllocMemoryUnsafe(0, static_cast<int>(dll_path_bytes));
+		if (dll_path_address == 0 ||
+			!PVZ::Memory::WriteArrayUnsafe(dll_path_address, dll_path.c_str(), dll_path_bytes))
+		{
+			if (dll_path_address != 0)
+				PVZ::Memory::FreeMemory(dll_path_address);
+			PVZ::QuitPVZ();
+			ReportDllError(L"Failed to pass the DLL path to PVZ", dll_path);
+			return 1;
+		}
 
-		PVZ::Memory::WriteArrayUnsafe(*pos, dll_pos, sizeof(dll_pos));
-
+		code[12] = idx;
+		std::memcpy(code + 14, &dll_path_address, sizeof(dll_path_address));
 		Injector inj(0x5513B5, 6, code, sizeof(code));
 
 		PVZ::QuitPVZ();
