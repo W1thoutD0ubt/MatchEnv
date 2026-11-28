@@ -26,7 +26,7 @@ vcpkg install
 
 ### 1. 放置配置文件
 
-将 `example` 目录下的配置文件复制到可执行文件所在目录：
+将 `example` 目录下的配置文件复制到 `AutoTest-Setup.exe` 所在目录。将 `MatchCore.dll` 也放在启动器旁边：
 
 ```
 YOUR_PVZ_DIR/
@@ -39,13 +39,12 @@ YOUR_PVZ_DIR/
 
 PVZ 主程序必须命名为 `PlantsVsZombies.exe` 。
 
-如果采用多文件夹分离方案，可通过 `file.json` 的 `script` 配置统一分发 `MatchConfig.lua`，无需在各游戏目录中分别维护脚本：
+多个 PVZ 实例可以共用启动器旁边的一份 `MatchCore.dll`，各游戏目录可放在任意位置。可通过 `file.json` 的 `script` 配置统一分发 `MatchConfig.lua`，无需在各游戏目录中分别维护脚本：
 
 ```
 WORK_DIR/
 ├── AutoTest-Setup.exe
 ├── file.json
-├── lua51.dll
 ├── MatchCore.dll
 ├── MatchConfig.lua
 ├── PVZ_1/
@@ -96,8 +95,8 @@ end
 {
     "script": "./MatchConfig.lua",
     "venv": [
-        "./path/to/WORK_DIR/PVZ_1",
-        "./path/to/WORK_DIR/PVZ_2"
+        "./PVZ_1",
+        "./PVZ_2"
     ]
 }
 ```
@@ -106,9 +105,8 @@ end
 
 ### 4. 运行测试
 
-1. 启动 PVZ 游戏
-2. 运行 `AutoTest-Setup` 注入测试模块
-3. 测试自动开始，结果由 Lua 脚本输出
+1. 从 `file.json` 所在目录运行 `AutoTest-Setup`，启动配置中的 PVZ 实例并加载 `MatchCore.dll`
+2. 测试自动开始，结果由 Lua 脚本输出
   - 若在手动模式下，则通过快捷键 `Shift + K` 开始一场对局。
 
 ## Lua API 参考
