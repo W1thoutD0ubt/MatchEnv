@@ -331,6 +331,8 @@ void LuaEnvInit()
 	lua.set_function("CreatePlant", [](int type, int row, int column, sol::variadic_args args) {
 		auto options = ReadPlantSpawnOptions(args);
 		auto plant = Creator::CreatePlant(static_cast<SeedType::SeedType>(type), row, column);
+		if (isIZMode)
+			plant.SetStatic();
 		ApplyPlantSpawnOptions(plant, options);
 		return plant;
 	});
