@@ -1,4 +1,4 @@
-# BarleyMatch
+# MatchEnv
 
 PVZ（植物大战僵尸）自动化测试框架，支持通过 Lua 脚本配置测试环境，实现大规模植物强度测试。
 
